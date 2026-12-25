@@ -1,492 +1,286 @@
 ---
-import Layout from '../layouts/Email.astro';
-import '../styles/email.css';
-
-const WA_NUM = '22644608789';
-const wa = (msg: string) => `https://api.whatsapp.com/send?phone=${WA_NUM}&text=${encodeURIComponent(msg)}`;
-const WA_MENU = wa('MENU. Bonjour Nour, je voudrais tester le menu QR gratuit pour mon restaurant.');
-const WA_PACK = wa('MENU. Bonjour Nour, je suis intéressé par le Pack Restaurant Partenaire à 90 000 F. Je voudrais d’abord tester le menu QR gratuit pour mon restaurant.');
-
-/* Plats de la carte de démo (resto fictif, photos Unsplash, voir ASSETS-SOURCES.md) */
-const dishes = [
-  { id: 'poulet', nom: 'Poulet braisé', prix: 2500, img: '/img/plats/poulet' },
-  { id: 'carpe', nom: 'Carpe & riz', prix: 4500, img: '/img/plats/poisson' },
-  { id: 'viande', nom: 'Viande braisée', prix: 2000, img: '/img/plats/viande' },
-];
-const fcfa = (n: number) => n.toLocaleString('fr-FR').replace(/ | /g, ' ') + ' F';
-
-const bonus = [
-  { t: 'Fiche Google Maps optimisée', d: "Vous apparaissez quand quelqu'un cherche « restaurant » près de chez vous : catégories, photos, horaires, lien de commande.", v: '25 000 F' },
-  { t: 'Votre resto ouvert 24 h/24', d: "Même fermé, vous recevez des précommandes : le client commande à 23 h, c'est prêt dès l'ouverture.", v: '20 000 F' },
-  { t: 'Kit Avis Google 5 étoiles', d: "Cartes QR « Laissez-nous un avis » + message de remerciement : plus d'avis, plus haut sur Google Maps.", v: '20 000 F' },
-  { t: 'Carte de fidélité « 10e plat offert »', d: 'À votre nom et à vos couleurs, prête à imprimer : vos clients reviennent.', v: '15 000 F' },
-  { t: 'Tableau de bord de votre resto', d: "Voyez quand vous voulez les visites de votre site, vos commandes et ce qu'elles vous rapportent.", v: '15 000 F' },
-];
-
-const demos = [
-  { nom: 'Sous les Palmiers', kind: 'Maquis & grillades · Page Express', url: 'https://sous-les-palmiers.pages.dev/', img: '/img/site-sous-les-palmiers.webp', pos: 'left top', alt: 'Site du maquis de démo Sous les Palmiers', txt: 'Le client touche un plat : sa commande part sur WhatsApp, déjà rédigée. Programme de la semaine et statut « Ouvert / Fermé » en direct.' },
-  { nom: 'Allô Miam', kind: 'Fast-food & livraison · Site Starter', url: 'https://allo-miam.pages.dev/', img: '/img/site-allo-miam.webp', pos: 'left top', alt: 'Site du fast-food de démo Allô Miam', txt: 'Panier WhatsApp avec total et frais de livraison par quartier, offre du midi avec compte à rebours, précommande quand c’est fermé.' },
-  { nom: 'Néré', kind: 'Restaurant & lounge · Site Complet Pro', url: 'https://nere-lounge.pages.dev/', img: '/img/site-nere.webp', pos: '50% top', alt: 'Site du restaurant lounge de démo Néré', txt: 'Réservation par créneaux, agenda des soirées, privatisation, commande à emporter et carte avec QR code.' },
-];
-
-const plans = [
-  { nom: 'Page Express', prix: '75 000', delai: '4 à 6 jours', flag: '', top: ['1 page complète, optimisée mobile', 'Commande d’un plat en 1 clic sur WhatsApp', 'Bouton itinéraire Google Maps', 'Statut « Ouvert / Fermé » en direct', 'Espace restaurateur : carte, prix, photos, horaires'], more: ['Bouton WhatsApp bien visible', 'Programme de la semaine (matchs, soirées…)', 'Design adapté à votre restaurant', 'Hébergement et nom de domaine inclus 1 an', '1 mois d’aide après livraison : 3 demandes de modification incluses'] },
-  { nom: 'Site Starter', prix: '150 000', delai: '8 à 12 jours', flag: '', top: ['Site 3 à 4 pages, design sur mesure', 'Panier de commande WhatsApp (total calculé)', 'Zones et frais de livraison', 'Référencement Google de base', 'Fiche Google Maps configurée'], more: ['Bouton WhatsApp intégré', 'Bouton itinéraire Google Maps', 'Espace restaurateur : carte, prix, photos, horaires', 'Formulaire de contact', 'Hébergement et nom de domaine inclus 1 an', '3 mois d’aide après livraison : 10 demandes de modification incluses'] },
-  { nom: 'Site Complet Pro', prix: '280 000', delai: '15 à 20 jours', flag: 'Recommandée', top: ['Site complet (5 à 8 pages), design premium', 'Réservation en ligne avec créneaux', 'Panier WhatsApp, sur place ou à emporter', 'Carte avec QR code pour vos tables', 'Référencement Google local à Ouaga'], more: ['Bouton WhatsApp sur chaque page', 'Page événements & privatisation', 'Espace restaurateur : carte, prix, photos, horaires', 'Fiche Google Maps configurée', 'Statistiques de visites de votre site', 'Hébergement et nom de domaine inclus 1 an', '6 mois d’aide après livraison : 15 demandes de modification incluses'] },
-];
-
-const faqs = [
-  ['« J’ai déjà une page Facebook. »', 'Gardez-la ! Elle vous apporte des likes. Le site, lui, vous apporte des commandes : menu clair, prix, et commande toute écrite sur WhatsApp. On met même le lien du site sur votre page.'],
-  ['« C’est trop cher. »', 'Faites le calcul : 2 commandes de plus par jour à 2 500 F, c’est 150 000 F par mois. Le Pack Partenaire coûte 90 000 F, et vous ne payez rien avant que le site soit en ligne.'],
-  ['« Mes clients ne vont pas aller sur un site. »', 'Ils n’ont rien à installer : ils scannent le QR code sur la table ou cliquent sur le lien de votre statut WhatsApp. C’est plus simple que de vous appeler.'],
-  ['« Je n’ai pas le temps. »', 'Il vous faut environ 7 minutes au total : écrire « MENU », puis valider. Je récupère votre menu et vos photos moi-même, et je fais tout le reste.'],
-  ['« Je dois en parler à mon associé. »', 'Bien sûr. Faites le test gratuit : vous lui montrerez votre vrai menu, avec vos plats, et les premières commandes. Ça facilite la discussion.'],
-  ['Comment vous faire confiance ?', 'C’est la question la plus légitime. Écrivez-moi sur WhatsApp, posez-moi toutes vos questions, jugez par vous-même comment je réponds. Si ça ne vous convient pas, vous ne perdez rien : la discussion est gratuite et sans engagement.'],
-  ['Pouvez-vous bloquer mon site après livraison ?', 'Non. Dès que le solde est réglé, je vous transfère tous les accès : hébergement, domaine, fichiers. Vous êtes le seul propriétaire. Je n’ai plus aucun accès à votre site sauf si vous me le demandez pour une modification.'],
-  ['Mon site marchera-t-il avec la connexion au Burkina ?', 'Oui. Je conçois des sites légers et rapides, qui se chargent correctement même en 3G : images compressées, code optimisé.'],
-  ['Puis-je modifier mon site moi-même ?', 'Oui. Depuis votre téléphone, vous changez votre carte, vos prix, vos photos, vos horaires et vos promos, sans risque de casser le site. Je vous montre comment faire à la livraison. Pour les gros changements, je reste disponible sur WhatsApp avec des tarifs annoncés à l’avance.'],
-  ['Combien de temps avant que le site me ramène des clients ?', 'Pour Google, les premiers résultats arrivent en 4 à 8 semaines : c’est le délai normal d’un nouveau site. Les premiers messages WhatsApp peuvent arriver dès la première semaine si vous partagez votre lien.'],
-  ['Et si le résultat ne me convient pas ?', 'Avant de coder une seule ligne, je vous montre une maquette. Vous l’approuvez, ou on l’ajuste gratuitement. On ne démarre la création qu’après votre validation.'],
-  ['Combien faut-il verser pour commencer ?', 'Restaurants partenaires : rien. Vous payez les 90 000 F en une fois, quand votre site est en ligne et que vous l’avez validé. Autres formules : 50 % par Orange Money, Moov Money ou en espèces, et le solde à la livraison.'],
-  ['Que comprend le renouvellement de 45 000 F par an ?', 'La première année d’hébergement et de nom de domaine est incluse. Ensuite, 45 000 F par an couvrent l’hébergement (pour que le site reste en ligne) et votre nom de domaine (l’adresse de votre site).'],
-];
-
-const waIcon = `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.47 14.38c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.16-.17.2-.35.22-.64.08-.3-.15-1.26-.46-2.39-1.48-.88-.79-1.48-1.76-1.65-2.06-.17-.3-.02-.46.13-.6.13-.14.3-.35.45-.52.15-.18.2-.3.3-.5.1-.2.05-.37-.03-.52-.07-.15-.67-1.61-.92-2.2-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48s1.07 2.88 1.21 3.07c.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.7.63.71.23 1.36.2 1.87.12.57-.09 1.760-.72 2-1.41.25-.7.25-1.29.17-1.41-.07-.13-.27-.2-.57-.35m-5.42 7.4h-.01a9.870 9.870 0 0 1-5.030-1.380l-.36-.21-3.74.98 1-3.65-.24-.37a9.86 9.86 0 0 1-1.51-5.26c0-5.45 4.44-9.88 9.89-9.88 2.64 0 5.12 1.03 6.99 2.9a9.82 9.82 0 0 1 2.89 6.99c0 5.45-4.44 9.88-9.88 9.88m8.41-18.3A11.82 11.82 0 0 0 12.05 0C5.5 0 .16 5.34.16 11.89c0 2.1.55 4.14 1.59 5.95L.06 24l6.3-1.65a11.88 11.88 0 0 0 5.69 1.45h.01c6.55 0 11.89-5.34 11.89-11.89 0-3.18-1.24-6.17-3.48-8.41z"/></svg>`;
+import Layout from '../layouts/Site.astro';
+import { wa, WA } from '../lib/whatsapp';
 ---
 <Layout>
-  <a class="sr-only" href="#hero">Aller au contenu</a>
+<Fragment slot="head">
+<link rel="preload" href="/img/accueil/epice-1000.webp" as="image" media="(max-width:899px)">
+<link rel="preload" href="/img/accueil/epice-1400.webp" as="image" media="(min-width:900px)">
+<noscript><style is:inline>#dive{height:auto}.stage{height:auto;position:static;padding:90px 20px 40px}.stage canvas,.field,.opts{display:none!important}.say,.end,.low{position:static!important;width:auto!important;margin-bottom:32px}</style></noscript>
+</Fragment>
+<header class="head"><a class="logo" href="#dive">Nour Digital</a><a class="go" href="#prix">Prix</a></header>
+<section id="dive"><div class="stage">
+  <canvas role="img" aria-label="Une assiette géante, avec le nom du restaurant écrit tout autour"></canvas>
+  <h1 class="say">Votre resto donne faim. <br>Votre site aussi.<span>Des sites pour les restos de Ouaga.</span></h1>
+  <h2 class="say">« C’est combien ? »<span>Vos plats et vos prix sont là.</span></h2>
+  <h2 class="say">« Je peux commander ? »<span>La commande arrive sur votre WhatsApp.</span></h2>
+  <label class="field"><span class="vh">Nom de votre restaurant</span><input id="nom" maxlength="32" autocomplete="off" enterkeyhint="done" placeholder="Écrivez le nom de votre resto"></label>
+  <div class="end"><h2>« C’est où ? »</h2><p><b>Ils sont déjà en route.</b><br>Votre site répond à votre place, même quand vous êtes en cuisine.</p></div>
+  <div class="low"><div class="opts" role="group" aria-label="Goût"><button aria-pressed="true">Épicé</button><button aria-pressed="false">Nature</button><button aria-pressed="false">Fumé</button></div>
+  <a class="cta" data-wa href={WA}>Parler de mon site</a></div>
+</div></section>
 
-  <p class="promo"><span><b>Pack Partenaire</b> · 5 places<span class="promo-long"> · 90 000 F au lieu de 125 000 F</span> · 0 F d’avance</span> <a href="#pack">Voir l’offre</a></p>
+<section class="sec cream intro" id="exemples" data-bar="#FFF6E6" data-ink="#1D1512" data-inv="#FFF6E6">
+  <span id="demos" class="anc"></span>
+  <h2 class="big">Goûtez avant de commander.</h2>
+  <p class="lead">Restos inventés, sites bien réels.</p>
+</section>
+<div class="stack">
+<article class="ex" style="--bg:#FFB31A;--ink:#2A1206;--inv:#FFB31A;--disc:#FFF1CF" data-bar="#FFB31A" data-ink="#2A1206" data-inv="#FFB31A">
+  <div class="plate"><svg class="ring" viewBox="0 0 1000 1000" data-ring="Sous les Palmiers" aria-hidden="true"></svg><div class="round"><div class="disc"></div></div><div class="phone"><img loading="lazy" src="/img/accueil/ex-palmiers.webp" width="562" height="1000" alt="Le site Sous les Palmiers sur un téléphone"></div></div>
+  <div class="txt"><p>La commande sur WhatsApp.</p><a class="btn" href="https://sous-les-palmiers.pages.dev/" target="_blank" rel="noopener">Goûter ce site<span class="vh"> : Sous les Palmiers</span></a></div>
+</article>
+<article class="ex" style="--bg:#FFF6E6;--ink:#D92B1C;--inv:#FFF6E6;--disc:#fff" data-bar="#FFF6E6" data-ink="#D92B1C" data-inv="#FFF6E6">
+  <div class="plate"><svg class="ring" viewBox="0 0 1000 1000" data-ring="Allô Miam" aria-hidden="true"></svg><div class="round"><div class="disc"></div></div><div class="phone"><img loading="lazy" src="/img/accueil/ex-miam.webp" width="562" height="1000" alt="Le site Allô Miam sur un téléphone"></div></div>
+  <div class="txt"><p>La livraison par quartier.</p><a class="btn" href="https://allo-miam.pages.dev/" target="_blank" rel="noopener">Goûter ce site<span class="vh"> : Allô Miam</span></a></div>
+</article>
+<article class="ex" style="--bg:#13201B;--ink:#E6BE74;--inv:#13201B;--disc:#22342C" data-bar="#13201B" data-ink="#E6BE74" data-inv="#13201B">
+  <div class="plate"><svg class="ring" viewBox="0 0 1000 1000" data-ring="Néré" aria-hidden="true"></svg><div class="round"><div class="disc"></div></div><div class="phone"><img loading="lazy" src="/img/accueil/ex-nere.webp" width="562" height="1000" alt="Le site Néré sur un téléphone"></div></div>
+  <div class="txt"><p>La table réservée d’avance.</p><a class="btn" href="https://nere-lounge.pages.dev/" target="_blank" rel="noopener">Goûter ce site<span class="vh"> : Néré</span></a></div>
+</article>
+</div>
 
-  <header class="nav">
-    <a class="logo" href="/" aria-label="Nour Digital, accueil"><img src="/img/logo-nour-digital.png" alt="Nour Digital, sites web pour restaurants" width="582" height="120"></a>
-    <nav aria-label="Navigation principale">
-      <ul>
-        <li><a href="#parcours">Comment ça marche</a></li>
-        <li><a href="#demos">Exemples</a></li>
-        <li><a href="#pack">Pack Partenaire</a></li>
-        <li><a href="#formules">Formules</a></li>
-        <li><a href="#faq">Questions</a></li>
-      </ul>
-    </nav>
-    <a class="btn btn-ink" href={WA_MENU} target="_blank" rel="noopener">Écrire « MENU »</a>
-  </header>
+<section class="sec menu" id="prix" data-bar="#0E6B4A" data-ink="#FFF6E6" data-inv="#0E6B4A">
+  <span id="formules" class="anc"></span><span id="pack" class="anc"></span>
+  <div class="side" data-turn><img loading="lazy" src="/img/accueil/nature-1000.webp" width="1000" height="1000" alt=""></div>
+  <h2 class="big">La carte</h2>
+  <ul>
+    <li><a data-f="Page Express" href={wa("Bonjour Nour, j'ai un restaurant. La formule Page Express m'intéresse.")}><h3>Page Express</h3><strong class="cost">75 000 F</strong><p><b>Pour qu’on vous trouve.</b> Vos plats, vos prix, votre WhatsApp et la route sur Google Maps. Prête en 4 à&nbsp;6&nbsp;jours.</p><span class="pick">En parler sur WhatsApp</span></a></li>
+    <li><a data-f="Site Starter" href={wa("Bonjour Nour, j'ai un restaurant. La formule Site Starter m'intéresse.")}><h3>Site Starter</h3><strong class="cost">150 000 F</strong><p><b>Pour recevoir des commandes.</b> Le panier, le total et vos zones de livraison. Prêt en 8 à&nbsp;12&nbsp;jours.</p><span class="pick">En parler sur WhatsApp</span></a></li>
+    <li><a data-f="Site Complet Pro" href={wa("Bonjour Nour, j'ai un restaurant. La formule Site Complet Pro m'intéresse.")}><h3>Site Complet Pro</h3><strong class="cost">280 000 F</strong><p><b>Pour prendre aussi les réservations.</b> Vos tables, vos événements et votre menu QR. Prêt en 15 à&nbsp;20&nbsp;jours.</p><span class="pick">En parler sur WhatsApp</span></a></li>
+  </ul>
+  <p class="note"><b>Vous hésitez ?</b> <a data-hes href={wa("Bonjour Nour, j'ai un restaurant. J'hésite entre les formules, laquelle me suffit ?")}>Écrivez-moi</a>, je vous dis laquelle vous suffit.</p>
+  <p class="note"><b>Vous ne payez rien avant d’avoir vu le dessin de votre site.</b> Quand vous l’avez validé, vous payez la moitié, puis le reste quand le site est prêt. La première année est comprise. Ensuite, c’est 45&nbsp;000&nbsp;F par an pour qu’il reste en ligne.</p>
+</section>
 
-  <main>
-    <!-- HERO : pleine largeur, le plateau tournant -->
-    <section id="hero" class="hero2" aria-labelledby="hero-title">
-      <div class="hero2-grid">
-        <div class="hero2-copy">
-          <h1 id="hero-title" class="cut"><span class="w">Vos</span> <span class="w">clients</span> <span class="w">commandent.</span> <span class="y"><span class="w">Vous</span> <span class="w">servez.</span></span></h1>
-          <p class="lede">Site web et menu QR pour votre restaurant à Ouagadougou : vos plats, avec photos et prix, sur le téléphone de vos clients. La commande arrive <strong>toute écrite sur votre WhatsApp</strong>, sans vous appeler. Votre site en ligne dès 4 jours.</p>
-          <div class="hero-actions hero-actions-desk">
-            <a class="btn btn-wa" href={WA_MENU} target="_blank" rel="noopener"><Fragment set:html={waIcon} />Écrire « MENU » sur WhatsApp</a>
-            <a class="link" href="#demos">Voir des exemples de sites</a>
-          </div>
-          <p class="hero-free hero-actions-desk"><strong>Test gratuit :</strong> votre menu QR posé chez vous, 0 F, jusqu’à 10 commandes ou 3 semaines. <a href="#test">Les conditions</a></p>
-        </div>
+<section id="parcours" class="sec cream steps" data-bar="#FFF6E6" data-ink="#1D1512" data-inv="#FFF6E6">
+  <h2 class="big">Vous voyez avant de payer.</h2>
+  <ol>
+    <li><h3>Vous m’écrivez</h3><p>Un message ou un vocal suffit.</p></li>
+    <li><h3>Je vous montre</h3><p>Vous recevez le dessin de votre site. Il ne vous plaît pas ? Je le refais sans supplément.</p></li>
+    <li><h3>Vous ouvrez</h3><p>Vous validez, vous payez la moitié et je construis. Une fois prêt, le site vous appartient.</p></li>
+  </ol>
+</section>
 
-        <div class="susan-stage" id="susan-stage">
-          <p class="susan-hint" id="susan-hint">Faites tourner le plateau, choisissez un plat</p>
-          <div class="susan-view" id="susan-view">
-            <div class="susan" id="susan" aria-hidden="true">
-              <span class="susan-edge"></span>
-              <span class="susan-top"></span>
-              {dishes.map((d, i) => (
-                <span class="dish" data-i={i} style={`--a:${(360 / dishes.length) * i}deg`}>
-                  <span class="dish-plate"><img src={`${d.img}-560.webp`} srcset={`${d.img}-420.webp 420w, ${d.img}-560.webp 560w, ${d.img}-720.webp 720w`} sizes="(max-width: 760px) 46vw, 290px" alt="" width="560" height="560" draggable="false"></span>
-                </span>
-              ))}
-            </div>
-          </div>
-          <div class="susan-pick" role="group" aria-label="Plats du restaurant de démo">
-            <button type="button" class="susan-arrow" id="susan-prev" aria-label="Plat précédent"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
-            <div class="susan-label" aria-live="polite">
-              <span class="susan-name" id="susan-name">{dishes[0].nom}</span>
-              <span class="susan-price" id="susan-price">{fcfa(dishes[0].prix)}</span>
-            </div>
-            <button type="button" class="susan-add" id="susan-add">Ajouter <span class="sr-only">à la commande</span></button>
-            <button type="button" class="susan-arrow" id="susan-next" aria-label="Plat suivant"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
-          </div>
+<section class="me" id="contact" data-bar="#E2331A" data-ink="#FFF6E6" data-inv="#E2331A">
+  <span id="apropos" class="anc"></span>
+  <div class="dish2"><div class="plate"><svg class="ring" viewBox="0 0 1000 1000" data-ring="*" aria-hidden="true"></svg><div class="round"><div class="disc"></div></div><div class="cut"><img loading="lazy" src="/img/accueil/portrait-calme.webp" width="1000" height="1000" alt="Nour, designer de sites à Ouagadougou"></div></div></div>
+  <div class="words"><h2 class="big">Moi, c’est Nour.</h2>
+    <p class="lead" style="margin:0">Je vis à Ouaga. C’est moi qui dessine votre site, et c’est moi qui vous réponds. Envoyez-moi juste le nom de votre resto, on part de là.</p>
+    <a class="cta" data-wa href={WA}>Parler de mon site</a>
+    <p class="other"><a data-other href={wa("Bonjour Nour, je n'ai pas de restaurant, mais j'ai un projet de site. ")}>Pas un resto ? Parlons de votre projet</a></p></div>
+  <div class="foot"><span>Nour Digital, Ouagadougou</span><a href="#dive">Remonter</a></div>
+</section>
 
-          <div class="order" aria-live="polite">
-            <p class="toast" id="toast"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22a2.5 2.5 0 0 0 2.45-2h-4.9A2.5 2.5 0 0 0 12 22Zm7-6V11a7 7 0 0 0-5.5-6.84V3.5a1.5 1.5 0 0 0-3 0v.66A7 7 0 0 0 5 11v5l-2 2v1h18v-1Z"/></svg>Nouvelle commande reçue</p>
-            <div class="bubble" id="bubble">
-              <span class="who">Ce que le resto reçoit sur WhatsApp</span>
-              <div id="bubble-body"><p class="empty">Ajoutez un plat pour composer la commande.</p></div>
-              <span class="typing" id="typing" aria-hidden="true"><i></i><i></i><i></i></span>
-              <span class="meta">12:30 · lu</span>
-            </div>
-            <div class="order-foot"><span>Exemple : carte d’un resto fictif</span><button type="button" id="order-reset">Vider</button></div>
-          </div>
-        </div>
+<script is:inline>
+{
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const sec=$('#dive'), stage=$('.stage'), cv=$('canvas'), g=cv.getContext('2d',{alpha:false});
+const says=$$('.say'), field=$('.field'), end=$('.end'), opts=$('.opts'), tabs=$$('.opts button'), input=$('#nom');
+const worlds=[
+  {c:'#E2331A',src:'epice'},
+  {c:'#0E6B4A',src:'nature'},
+  {c:'#1D1512',src:'fume'}
+];
+const big=innerWidth<900?1000:1400;
+const table=new Image();
+// chaque assiette est découpée une seule fois, à son arrivée
+function bake(w){
+  const n=w.img.naturalWidth, c=document.createElement('canvas'), x=c.getContext('2d');c.width=c.height=n;
+  x.beginPath();x.arc(n/2,n/2,n*.489,0,7);x.fill();x.globalCompositeOperation='source-in';x.drawImage(w.img,0,0);
+  w.dish=c;wake();
+}
+const shade=document.createElement('canvas');shade.width=shade.height=256;
+{const x=shade.getContext('2d'), l=x.createRadialGradient(128,128,94,128,128,128);l.addColorStop(0,'#0008');l.addColorStop(1,'#0000');x.fillStyle=l;x.fillRect(0,0,256,256)}
+// la première assiette d'abord, les suivantes dès qu'elle est là
+worlds.forEach(w=>w.img=new Image());
+const rest2=()=>{worlds.slice(1).forEach(w=>{w.img.onload=()=>bake(w);w.img.src=`/img/accueil/${w.src}-${big}.webp`});table.onload=wake;table.src=innerWidth<900?'/img/accueil/table-mobile.webp':'/img/accueil/table.webp'};
+worlds[0].img.onload=()=>{bake(worlds[0]);rest2()};worlds[0].img.onerror=rest2;worlds[0].img.src=`/img/accueil/epice-${big}.webp`;
+let nom='';try{nom=localStorage.getItem('nd-nom')||''}catch{}
+let W=0,H=0,D=1,wide=false,rest={},ring=null;
+const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)), mix=(a,b,t)=>a+(b-a)*t, smooth=t=>t*t*(3-2*t);
 
-        <div class="hero-actions hero-actions-mob">
-          <a class="btn btn-wa" href={WA_MENU} target="_blank" rel="noopener"><Fragment set:html={waIcon} />Écrire « MENU » sur WhatsApp</a>
-          <p class="hero-free"><strong>Test gratuit :</strong> votre menu QR posé chez vous, 0 F, jusqu’à 10 commandes ou 3 semaines. <a href="#test">Les conditions</a></p>
-        </div>
-      </div>
-    </section>
-
-    <!-- Le problème : plateau blanc -->
-    <section class="tray t-white" aria-labelledby="loss-title">
-      <div class="wrap">
-        <div class="loss-grid">
-          <div>
-            <h2 id="loss-title" class="loss-title">12 h 30. Le téléphone sonne <span class="r">pendant le service.</span></h2>
-            <p class="lede lede-gap">Personne ne décroche. Le client affamé ne rappelle pas : il commande ailleurs.</p>
-          </div>
-          <p class="loss-sum">Exemple : 3 clients perdus par jour × 2 500 F × 30 jours =
-            <span class="big">225 000 F</span>
-            <span class="loss-note">perdus chaque mois. Avec 1 seul client perdu par jour, c’est déjà 75 000 F.</span>
-          </p>
-        </div>
-
-        <div class="versus" role="table" aria-label="Page Facebook comparée à un site Nour Digital">
-          <div class="versus-row versus-head" role="row"><span role="columnheader">Votre page Facebook</span><span role="columnheader">Un site Nour Digital</span></div>
-          <div class="versus-row" role="row"><span class="bad" role="cell">Introuvable quand on cherche « restaurant » sur Google</span><span class="good" role="cell">Visible sur Google et Google Maps</span></div>
-          <div class="versus-row" role="row"><span class="bad" role="cell">« Le menu ? Demandez en inbox »</span><span class="good" role="cell">Menu, photos et prix clairs</span></div>
-          <div class="versus-row" role="row"><span class="bad" role="cell">Messages perdus dans les notifications</span><span class="good" role="cell">Commande écrite sur WhatsApp en 1 clic</span></div>
-          <div class="versus-row" role="row"><span class="bad" role="cell">Lent et lourd en 3G</span><span class="good" role="cell">Léger : s’affiche même en 3G, sur un Tecno comme sur un iPhone</span></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Le parcours : une seule ligne -->
-    <section id="parcours" class="path" aria-labelledby="path-title">
-      <div class="wrap">
-        <h2 id="path-title" class="h2">Du premier message à votre première commande.</h2>
-        <div class="rail" id="rail">
-          <span class="rail-fill" id="rail-fill" aria-hidden="true"></span>
-          <span class="here" id="here" aria-hidden="true"></span>
-          <div class="station">
-            <h3>Vous écrivez « MENU »</h3>
-            <p>Sur WhatsApp, en 10 secondes. Je vous réponds en moins de 2 heures.</p>
-            <span class="tag">Gratuit</span>
-          </div>
-          <div class="station">
-            <h3>Je pose votre menu</h3>
-            <p>Avec vos plats, vos photos et vos prix. Les QR codes vont sur vos tables, la commande WhatsApp est activée.</p>
-            <span class="tag">Je fais tout</span>
-          </div>
-          <div class="station">
-            <h3>Vous testez</h3>
-            <p>0 F pendant 3 semaines ou jusqu’à 10 commandes, selon ce qui arrive en premier. Ensuite je vous montre les chiffres : combien de commandes, combien de francs.</p>
-            <span class="tag">0 F pendant le test</span>
-          </div>
-          <div class="station">
-            <h3>Vous décidez</h3>
-            <p>Oui : votre site est en ligne en 4 à 6 jours, et le Pack Partenaire se paie à ce moment-là. Non : vous ne payez rien. Le menu reste consultable gratuitement, mais la commande WhatsApp s’arrête.</p>
-            <span class="tag">0 F d’avance</span>
-          </div>
-        </div>
-
-        <div id="test" class="trial" aria-labelledby="trial-title">
-          <h3 id="trial-title">Le test gratuit, en clair</h3>
-          <dl>
-            <div><dt>Vous recevez</dt><dd>Votre menu QR avec vos plats, vos prix et vos photos. Les QR sont posés sur vos tables, la commande arrive toute écrite sur votre WhatsApp.</dd></div>
-            <div><dt>Durée</dt><dd>3 semaines ou 10 commandes, selon ce qui arrive en premier.</dd></div>
-            <div><dt>Prix</dt><dd>0 F. Pas d’avance, pas d’engagement.</dd></div>
-            <div><dt>De votre côté</dt><dd>Laisser les QR sur les tables et partager le lien du menu sur votre statut WhatsApp.</dd></div>
-            <div><dt>Les chiffres</dt><dd>Je compte les commandes de mon côté. À la fin, on compare avec les vôtres.</dd></div>
-            <div><dt>Si c’est oui</dt><dd>Pack Partenaire à 90 000 F : votre site est en ligne en 4 à 6 jours, et vous payez à ce moment-là, après validation.</dd></div>
-            <div><dt>Si c’est non</dt><dd>Vous ne payez rien. Le menu reste consultable gratuitement, à une adresse gratuite, mais la commande WhatsApp s’arrête : elle fait partie du Pack Partenaire.</dd></div>
-            <div><dt>Places</dt><dd>5 restaurants à Ouagadougou, un test par restaurant.</dd></div>
-          </dl>
-        </div>
-      </div>
-    </section>
-
-    <!-- Démos : plateau cobalt -->
-    <section id="demos" class="tray t-cobalt" aria-labelledby="demos-title">
-      <div class="wrap">
-        <div class="demos-head">
-          <h2 id="demos-title" class="h2">Trois exemples de restos.<br>Tout fonctionne.</h2>
-          <p class="lede">Des restaurants fictifs, mais de vrais sites : menu, commande WhatsApp, réservation, horaires en direct. Essayez même l’espace restaurateur.</p>
-        </div>
-        <div class="demos">
-          {demos.map((d) => (
-            <article class="demo">
-              <figure class="shot"><img src={d.img} alt={d.alt} width="800" height="500" loading="lazy" style={`object-position:${d.pos}`}></figure>
-              <div>
-                <h3>{d.nom}</h3>
-                <p class="kind">{d.kind}</p>
-                <p>{d.txt}</p>
-                <div class="acts">
-                  <a class="btn btn-white" href={d.url} target="_blank" rel="noopener">Voir le site</a>
-                  <a class="link" href={wa(`Bonjour Nour, j'aime le site ${d.nom}. Je voudrais un site comme ça pour mon restaurant.`)} target="_blank" rel="noopener">Je veux ce site</a>
-                </div>
-              </div>
-            </article>
-          ))}
-        </div>
-      </div>
-    </section>
-
-    <!-- Pack Partenaire : plateau or -->
-    <section id="pack" class="tray t-gold pack" aria-labelledby="pack-title">
-      <div class="pack-main">
-        <h2 id="pack-title" class="h2">Pack Restaurant Partenaire</h2>
-        <p class="lede">Pas juste un site : tout pour que vos clients commandent vraiment. Pour les <strong>5 premiers restaurants</strong>, sans rien payer d’avance.</p>
-        <p class="pack-test"><strong>D’abord, on teste chez vous, gratuitement.</strong> Je prépare votre menu avec vos plats et je pose les QR sur vos tables. Après 10 commandes ou 3 semaines, je vous montre les chiffres. Vous décidez ensuite. <a href="#test">Toutes les conditions du test</a></p>
-        <ul class="pack-list">
-          <li><div><b>Votre site de commande WhatsApp</b><small>Menu avec photos et prix, commande en 1 clic, bouton itinéraire, « Ouvert / Fermé » en direct, chevalets QR imprimés à votre nom, espace restaurateur</small></div><span class="v">75 000 F</span></li>
-          {bonus.map((b) => (
-            <li><div><b><span class="bonus">Bonus</span>{b.t}</b><small>{b.d}</small></div><span class="v">valeur {b.v}</span></li>
-          ))}
-          <li><div><b>3 mois de suivi inclus</b><small>Rapport mensuel de vos commandes + aide pour vos modifications (jusqu’à 10 demandes)</small></div><span class="v">inclus</span></li>
-        </ul>
-      </div>
-      <aside class="pack-side" aria-label="Prix du Pack Partenaire">
-        <div class="pack-sticky">
-        <div class="seats" role="img" aria-label="5 places restantes sur 5">{[1,2,3,4,5].map((n) => <span>{n}</span>)}</div>
-        <p><strong>5 places restantes</strong> · ensuite 125 000 F avec 50 % d’avance</p>
-        <div class="line"><span>Valeur totale</span><s>170 000 F</s></div>
-        <div class="line"><span>Prix normal</span><s>125 000 F</s></div>
-        <p class="price">90 000 <small>F</small></p>
-        <p class="pay">0 F d’avance : vous payez en une fois, quand votre site est en ligne (4 à 6 jours après votre oui) et validé par vous. Ensuite 45 000 F par an, hébergement et nom de domaine compris.</p>
-        <a class="btn btn-wa" href={WA_PACK} target="_blank" rel="noopener"><Fragment set:html={waIcon} />Écrire « MENU » sur WhatsApp</a>
-        <p class="roi">Exemple : 2 commandes de plus par jour × 2 500 F × 30 jours = 150 000 F.</p>
-        </div>
-      </aside>
-    </section>
-
-    <!-- Formules : plateau blanc -->
-    <section id="formules" class="tray t-white" aria-labelledby="plans-title">
-      <div class="wrap">
-        <h2 id="plans-title" class="h2">Vous voulez seulement le site ?</h2>
-        <p class="lede lede-gap">Trois formules, des prix et des délais annoncés dès le départ. Je vous montre la maquette avant de coder, et je la refais gratuitement si elle ne vous plaît pas.</p>
-        <div class="plans">
-          {plans.map((p) => (
-            <div class="plan">
-              <h3>{p.nom}</h3>
-              <p class="amount">{p.prix} <small>FCFA</small></p>
-              <p class="delay">En ligne en {p.delai}{p.flag && <span class="flag">{p.flag}</span>}</p>
-              <ul>{p.top.map((f) => <li>{f}</li>)}</ul>
-              <details><summary>Tout ce qui est inclus</summary><ul>{p.more.map((f) => <li>{f}</li>)}</ul></details>
-              <a class="btn btn-ink" href={wa(`Bonjour Nour, je suis intéressé par la formule ${p.nom}. Pouvez-vous m'en dire plus ?`)} target="_blank" rel="noopener">Je veux cette formule</a>
-            </div>
-          ))}
-        </div>
-        <div class="terms">
-          <p><b>50 % / 50 %</b>La moitié à la commande, le solde à la livraison.</p>
-          <p><b>Orange Money, Moov Money</b>ou en espèces.</p>
-          <p><b>Hébergement et nom de domaine inclus 1 an</b>Ensuite 45 000 F par an.</p>
-          <p><b>Le site vous appartient</b>Tous les accès vous sont transférés au solde.</p>
-        </div>
-      </div>
-    </section>
-
-    <!-- À propos : la photo dans l’assiette -->
-    <section id="apropos" class="tray t-table" aria-labelledby="about-title">
-      <div class="wrap about">
-        <div class="plate"><img src="/img/founder.webp" alt="Nour-Al-Dine OUEDRAOGO, fondateur de Nour Digital" width="600" height="600" loading="lazy"></div>
-        <div>
-          <h2 id="about-title" class="h2">Pas une agence. Quelqu’un de Ouaga.</h2>
-          <p class="lede lede-gap">Je m’appelle <strong>Nour-Al-Dine OUEDRAOGO</strong>. Je vois chaque jour d’excellents restaurants perdre des clients face à des concurrents moins bons, juste parce que ces concurrents ont un site.</p>
-          <p class="lede">Vous avez un seul interlocuteur : moi. Je comprends votre restaurant, je crée votre site, et c’est moi qui réponds quand vous avez une question.</p>
-          <ul class="promises">
-            <li><b>Honnêteté avant tout</b>Je vous dis ce que je peux faire et ce que je ne peux pas.</li>
-            <li><b>Les délais, c’est sacré</b>En cas d’imprévu, je vous préviens à l’avance, toujours.</li>
-            <li><b>Le travail bien fait ou recommencé</b>Je reviens sur mon travail autant de fois qu’il le faut.</li>
-          </ul>
-        </div>
-      </div>
-    </section>
-
-    <!-- FAQ -->
-    <section id="faq" class="faq t-white" aria-labelledby="faq-title">
-      <div class="wrap">
-        <h2 id="faq-title" class="h2">« Oui, mais… »</h2>
-        <p class="lede lede-gap">Ce sont les vraies questions qu’on me pose. Je préfère y répondre franchement ici.</p>
-        <div class="faq-list">
-          {faqs.map(([q, a]) => (
-            <details><summary>{q}</summary><p>{a}</p></details>
-          ))}
-        </div>
-      </div>
-    </section>
-
-    <!-- Fin : on referme sur le plateau rouge -->
-    <section class="tray t-red final" aria-labelledby="final-title">
-      
-      <div class="wrap">
-        <h2 id="final-title" class="h2">Voyez les commandes avant de dire oui.</h2>
-        <p class="lede">Test gratuit chez vous : votre menu QR, 0 F, jusqu’à 10 commandes ou 3 semaines. Un seul message suffit.</p>
-        <ol>
-          <li>Vous m’écrivez « MENU »</li>
-          <li>Je réponds sous 2 heures</li>
-          <li>Je pose votre menu QR</li>
-          <li>Vous voyez les chiffres, puis vous décidez</li>
-        </ol>
-        <div class="hero-actions">
-          <a class="btn btn-wa" href={WA_MENU} target="_blank" rel="noopener"><Fragment set:html={waIcon} />Écrire « MENU » sur WhatsApp</a>
-        </div>
-        <p class="ps"><strong>P.S.</strong> Pendant que vous lisez ceci, quelqu’un à Ouaga cherche « restaurant près de moi » et tombe sur votre concurrent. Après les 5 premiers restaurants, le Pack Partenaire passe à 125 000 F.</p>
-      </div>
-    </section>
-  </main>
-
-  <footer>
-    <span>© 2026 Nour Digital · Sites web pour restaurants · Ouagadougou, Burkina Faso</span>
-    <a href={WA_MENU} target="_blank" rel="noopener">WhatsApp : +226 44 60 87 89</a>
-  </footer>
-
-  <script type="application/ld+json" set:html={JSON.stringify({
-    '@context': 'https://schema.org',
-    '@type': 'FAQPage',
-    mainEntity: faqs.map(([q, a]) => ({ '@type': 'Question', name: q.replace(/[«»]/g, '').trim(), acceptedAnswer: { '@type': 'Answer', text: a } })),
-  })} />
-
-  <a class="wa-float" href={WA_MENU} target="_blank" rel="noopener" aria-label="Écrire à Nour Digital sur WhatsApp"><Fragment set:html={waIcon} /></a>
-
-
-  <script define:vars={{ DISHES: dishes }}>
-    const fmt = (n) => n.toLocaleString('fr-FR').replace(/ | /g, ' ') + ' F';
-    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const $ = (s) => document.querySelector(s);
-    const N = DISHES.length, STEP = 360 / N;
-    const susan = $('#susan'), view = $('#susan-view'), stage = $('#susan-stage');
-    const nameEl = $('#susan-name'), priceEl = $('#susan-price'), hint = $('#susan-hint');
-    const body = $('#bubble-body'), bubble = $('#bubble'), typing = $('#typing'), toast = $('#toast');
-    const plates = Array.from(document.querySelectorAll('.dish'));
-    const qtys = new Array(N).fill(0);
-
-    // Animations retenues
-    const opt = () => ({ idle: 'step', fly: true, typing: true, toast: true, cut: true });
-
-    // ─── Le plateau ───
-    let rot = 0;           // rotation en degrés (le plat i est devant quand rot = -i*STEP)
-    let active = 0;
-    let touched = false;   // dès que le visiteur touche, le plateau arrête d'avancer seul
-    const mod = (n) => ((n % N) + N) % N;
-    function paint(animate = true) {
-      susan.classList.toggle('glide', animate);
-      susan.style.setProperty('--rot', rot + 'deg');
-      const i = mod(Math.round(-rot / STEP));
-      if (i !== active || !animate) {
-        active = i;
-        nameEl.textContent = DISHES[i].nom;
-        priceEl.textContent = fmt(DISHES[i].prix);
-        plates.forEach((p, k) => p.classList.toggle('front', k === i));
-      }
-    }
-    function goTo(i) {
-      const target = -i * STEP;
-      // prendre le chemin le plus court
-      let delta = ((target - rot) % 360 + 540) % 360 - 180;
-      rot += delta; paint(true);
-    }
-    const go = (d) => goTo(mod(active + d));
-    function interact() { if (!touched) { touched = true; hint.classList.add('done'); } }
-    $('#susan-prev').addEventListener('click', () => { interact(); go(-1); });
-    $('#susan-next').addEventListener('click', () => { interact(); go(1); });
-    plates.forEach((p, k) => p.addEventListener('click', () => { interact(); if (k === active) add(); else goTo(k); }));
-
-    // glisser du doigt / de la souris
-    let drag = null;
-    view.addEventListener('pointerdown', (e) => { drag = { x: e.clientX, r: rot, moved: false }; view.setPointerCapture(e.pointerId); });
-    view.addEventListener('pointermove', (e) => {
-      if (!drag) return;
-      const dx = e.clientX - drag.x;
-      if (Math.abs(dx) > 6) drag.moved = true;
-      if (drag.moved) { interact(); rot = drag.r + dx * (300 / view.clientWidth); paint(false); }
+// L'anneau de lettres est dessiné une fois, puis seulement tourné et agrandi.
+const RS=1500, RR=RS*.428;
+function makeRing(){
+  ring??=Object.assign(document.createElement('canvas'),{width:RS,height:RS});
+  const c=ring.getContext('2d'), txt=nom.trim()||'Chez Vous', C=2*Math.PI*RR;
+  c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,RS,RS);c.fillStyle='#FFF6E6';c.textAlign='center';
+  let fs=196;c.font=`800 ${fs}px Cabinet`;
+  let w=c.measureText(txt).width;const gap=.95;
+  const n=Math.max(1,Math.round(C/(w+fs*gap)));
+  const k=Math.min(1,C/(n*(w+fs*gap)));fs*=k;w*=k;c.font=`800 ${fs}px Cabinet`;
+  const step=2*Math.PI/n;
+  for(let r=0;r<n;r++){
+    [...txt].forEach((ch,i)=>{
+      const x=c.measureText(txt.slice(0,i+1)).width-c.measureText(ch).width/2-w/2;
+      c.setTransform(1,0,0,1,RS/2,RS/2);c.rotate(r*step+x/RR);c.fillText(ch,0,-RR);
     });
-    const end = () => { if (!drag) return; const moved = drag.moved; drag = null; if (moved) { rot = Math.round(rot / STEP) * STEP; paint(true); } };
-    view.addEventListener('pointerup', end); view.addEventListener('pointercancel', end);
+    c.setTransform(1,0,0,1,RS/2,RS/2);c.rotate((r+.5)*step);
+    c.beginPath();c.arc(0,-RR-fs*.32,fs*.13,0,7);c.fill();
+  }
+}
+let fine=1, slow=0;
+function size(){
+  W=stage.clientWidth;H=stage.clientHeight;D=Math.min(devicePixelRatio||1,W<900?2:1.5)*fine;wide=W>=900;
+  cv.width=W*D;cv.height=H*D;
+  const d=wide?Math.min(W*.92,H*1.7):Math.min(W*1.76,H*1.4);
+  rest={r:d/2,x:wide?W*.36+d/2:W/2,y:wide?H/2:H*.37+d/2};
+}
+let ang=calm?0:-150, vel=calm?0:7, held=false;
 
-    // ─── Mouvement quand personne ne touche ───
-    let lastStep = performance.now(), last = performance.now();
-    function tick(now) {
-      const dt = now - last; last = now;
-      const o = opt();
-      if (!touched && !reduce && !document.hidden && inView) {
-        if (o.idle === 'spin') { rot -= dt * 0.006; paint(false); }
-        else if (o.idle === 'step' && now - lastStep > 3200) { lastStep = now; go(1); }
-      }
-      requestAnimationFrame(tick);
+// Un monde : sa couleur, son assiette, son anneau.
+function world(k,x,y,s,dive){
+  const w=worlds[k], R=rest.r*s;
+  const base=(wide?-78:0)+dive*38, a=(ang+base)*Math.PI/180;
+  const q=R*2/RS*(1+dive*.35);
+  g.save();g.translate(x,y);g.rotate(a);g.scale(q,q);
+  if(ring&&R*.8*(1+dive*.35)<Math.hypot(W,H)*.75)g.drawImage(ring,-RS/2,-RS/2);
+  g.restore();
+  const pr=R*.67;
+  const sr=pr*1.17;g.drawImage(shade,x-sr,y+R*.05-sr,sr*2,sr*2);
+  if(w.dish){
+    g.save();g.translate(x,y);g.rotate(-ang*.5*Math.PI/180+dive*.5);
+    g.drawImage(w.dish,-pr*1.018,-pr*1.018,pr*2.036,pr*2.036);g.restore();
+  }
+}
+function cover(img,fx,fy,zoom){
+  if(!img.complete||!img.naturalWidth)return;
+  const s=Math.max(W/img.width,H/img.height)*zoom, w=img.width*s, h=img.height*s;
+  g.drawImage(img,(W-w)*fx,(H-h)*fy,w,h);
+}
+function paint(t){
+  const k=Math.min(2,Math.floor(t)), u=Math.min(1,t-k);
+  g.setTransform(D,0,0,D,0,0);
+  const v=clamp((u-.14)/.86);
+  // la caméra glisse au centre du plat, puis revient cadrer l'assiette suivante
+  const mid=smooth(clamp(v/.5)), back=k<2?smooth(clamp((v-.5)/.5)):0;
+  const x=mix(mix(rest.x,W/2,mid),rest.x,back), y=mix(mix(rest.y,H/2,mid),rest.y,back);
+  const z=calm?1:Math.exp(Math.log(3.1)*Math.pow(v,1.5));
+  g.fillStyle=worlds[k].c;g.fillRect(0,0,W,H);
+  world(k,x,y,z,calm?0:v);
+  const o=calm?(u>.5?1:0):clamp((v-.3)/.7);
+  if(o>0){
+    const far=Math.hypot(Math.max(x,W-x),Math.max(y,H-y)), R=far*1.02*Math.pow(o,1.7);
+    const sh=g.createRadialGradient(x,y,R*.96,x,y,R*1.12+14);sh.addColorStop(0,'#000a');sh.addColorStop(1,'#0000');
+    g.fillStyle=sh;g.beginPath();g.arc(x,y,R*1.12+14,0,7);g.fill();
+    g.save();g.beginPath();g.arc(x,y,R,0,7);g.clip();
+    if(k<2){g.fillStyle=worlds[k+1].c;g.fillRect(0,0,W,H);const fit=q=>Math.pow(Math.pow(q,-5)+1,-.2);world(k+1,x,y,fit(R*.96/rest.r)/fit(far*.98/rest.r),calm?0:(o-1)*1.1)}
+    else{
+      cover(table,.5,.5,1.4-.4*smooth(o));
+      const c=g.createLinearGradient(0,0,0,110);c.addColorStop(0,'#0009');c.addColorStop(1,'#0000');g.globalAlpha=o;g.fillStyle=c;g.fillRect(0,0,W,110);
+      const l=g.createLinearGradient(0,H*.35,0,H);l.addColorStop(0,'#0000');l.addColorStop(1,'#000d');
+      g.globalAlpha=o;g.fillStyle=l;g.fillRect(0,0,W,H);
     }
-    let inView = true;
-    new IntersectionObserver(([e]) => { inView = e.isIntersecting; }).observe(view);
-    // le bouton WhatsApp flottant n'apparaît qu'une fois le haut de page passé
-    new IntersectionObserver(([e]) => { document.documentElement.classList.toggle('hero-on', e.isIntersecting); }, { rootMargin: '0px 0px -40% 0px' }).observe(document.getElementById('hero'));
+    g.restore();
+  }
+  ui(t,k,u);
+}
+let shown=-1;
+function vis(el,o){o=clamp(o);el.style.opacity=o;el.style.visibility=o<.02?'hidden':'visible'}
+function ui(t,k,u){
+  const out=1-clamp((u-.1)/.14), inn=clamp((u-.86)/.12);
+  says.forEach((s,i)=>vis(s,i===k?out:i===k+1?inn:0));
+  vis(field,k<2?Math.max(out,inn):out);
+  vis(opts,k<2?1:1-clamp((u-.55)/.2));
+  vis(end,k===2?inn:0);
+  const near=Math.min(2,Math.round(t-.08));
+  if(near!==shown){shown=near;tabs.forEach((b,i)=>b.setAttribute('aria-pressed',i===near));stage.style.setProperty('--c',worlds[near].c)}
+}
+// t : 0 à 1 première chute, 1 à 2 deuxième, 2 à 3 arrivée à table, puis un temps d'arrêt
+const span=()=>sec.offsetHeight-stage.offsetHeight, T=3.12;
+let cur=0, raf=0, last=0;
+let peek=0;
+const target=()=>Math.max(peek,clamp(scrollY/span())*T);
+// une seule fois, si personne ne bouge : l'assiette s'avance puis revient
+let touched=calm;
+const touch=()=>{touched=true;peek=0};
+['pointerdown','wheel','touchstart','keydown','scroll','focusin'].forEach(n=>addEventListener(n,touch,{passive:true,once:true}));
+setTimeout(()=>{if(touched||scrollY>0)return;peek=.5;wake();setTimeout(()=>{peek=0;wake()},900)},3800);
+function frame(now){
+  raf=0;const dt=Math.min(3,(now-last)/16.7||1);last=now;
+  const to=target(), d=to-cur;
+  // si l'appareil peine, on dessine un peu moins fin plutôt que de saccader
+  if(Math.abs(d)>.004){slow=dt>1.6?slow+1:Math.max(0,slow-.5);if(slow>14&&fine===1){fine=.78;size()}}
+  cur=calm||Math.abs(d)<.0005?to:cur+d*(1-Math.pow(.84,dt));
+  if(!held&&!calm){vel+=(.09-vel)*(1-Math.pow(.965,dt));ang+=vel*dt}
+  paint(Math.min(3,cur));
+  const seen=stage.getBoundingClientRect().bottom>0;
+  if(seen&&!document.hidden&&(!calm||Math.abs(to-cur)>.0005))raf=requestAnimationFrame(frame);
+}
+function wake(){if(!raf)raf=requestAnimationFrame(frame)}
+addEventListener('scroll',wake,{passive:true});document.addEventListener('visibilitychange',wake);
 
-    // ─── La commande ───
-    function render(highlight = -1) {
-      const items = DISHES.map((d, i) => ({ d, i, q: qtys[i] })).filter((x) => x.q > 0);
-      if (!items.length) { body.innerHTML = '<p class="empty">Ajoutez un plat pour composer la commande.</p>'; return; }
-      let total = 0;
-      const lines = items.map(({ d, i, q }) => { total += d.prix * q; return `<li${i === highlight ? ' class="new"' : ''}><span>${q} × ${d.nom}</span><span>${fmt(d.prix * q)}</span></li>`; }).join('');
-      body.innerHTML = `<span>Bonjour ! Je voudrais :</span><ul>${lines}</ul><div class="total"><span>Total</span><span>${fmt(total)}</span></div><span>À emporter vers 13 h, merci !</span>`;
-    }
-    function fly(i) {
-      if (!opt().fly || reduce) return Promise.resolve();
-      const from = plates[i].querySelector('img').getBoundingClientRect();
-      const to = bubble.getBoundingClientRect();
-      const g = document.createElement('img');
-      g.src = plates[i].querySelector('img').currentSrc; g.className = 'ghost'; g.alt = '';
-      const size = Math.min(from.width, 160);
-      Object.assign(g.style, { left: from.left + from.width / 2 - size / 2 + 'px', top: from.top + from.height / 2 - size / 2 + 'px', width: size + 'px', height: size + 'px' });
-      document.body.appendChild(g);
-      const dx = to.left + 50 - (from.left + from.width / 2), dy = to.top + 60 - (from.top + from.height / 2);
-      return g.animate([
-        { transform: 'translate(0,0) scale(1)' },
-        { transform: `translate(${dx * .5}px, ${dy * .5 - 90}px) scale(.7)`, offset: .5 },
-        { transform: `translate(${dx}px, ${dy}px) scale(.2)`, opacity: .3 },
-      ], { duration: 650, easing: 'cubic-bezier(.3,.7,.2,1)' }).finished.then(() => g.remove());
-    }
-    function notify() {
-      if (!opt().toast || reduce) return;
-      toast.classList.remove('on'); void toast.offsetWidth; toast.classList.add('on');
-      bubble.classList.remove('buzz'); void bubble.offsetWidth; bubble.classList.add('buzz');
-    }
-    let busy = false;
-    async function add() {
-      interact();
-      if (busy) return; busy = true;
-      const i = active;
-      qtys[i] = Math.min(qtys[i] + 1, 9);
-      plates[i].classList.remove('pop'); void plates[i].offsetWidth; plates[i].classList.add('pop');
-      await fly(i);
-      if (opt().typing && !reduce) { typing.classList.add('on'); await new Promise((r) => setTimeout(r, 500)); typing.classList.remove('on'); }
-      render(i); notify(); busy = false;
-    }
-    $('#susan-add').addEventListener('click', add);
-    $('#order-reset').addEventListener('click', () => { qtys.fill(0); render(); });
 
-    // départ
-    qtys[0] = 2; qtys[2] = 1; render(); paint(false);
-    requestAnimationFrame(tick);
+/* ---- suite de la page ---- */
+const wa=m=>'https://api.whatsapp.com/send?phone=22644608789&text='+encodeURIComponent(m);
+const meas=document.createElement('canvas').getContext('2d');
+function rings(){
+  $$('[data-ring]').forEach((s,i)=>{
+    const full=s.closest('.me'), txt=full?'Parlons de '+(nom.trim()||'Chez Vous'):s.dataset.ring, R=440, C=2*Math.PI*R;
+    meas.font='800 100px Cabinet';const w=meas.measureText(txt).width, max=full?92:104;
+    const n=Math.max(1,Math.round(C/((w/100+.95)*max))), fs=Math.min(max,C/(n*(w/100+.95)));
+    const one=(txt+' • ').replace(/ /g,'\u00a0');
+    s.innerHTML=`<path id="rp${i}" fill="none" d="M500 60a440 440 0 1 1-.01 0"/><text font-size="${fs}"><textPath href="#rp${i}" textLength="${C-3}" lengthAdjust="spacing"></textPath></text>`;
+    s.querySelector('textPath').textContent=one.repeat(n);
+  });
+}
+const head=$('.head'), go=$('.head .go'), plates=$$('.ex,.me'), turn=$$('[data-turn]');
+let tone=null, hot=0;
+function under(){
+  hot=0;
+  // la barre prend la couleur de la section qui passe dessous
+  const past=sec.getBoundingClientRect().bottom<=60;
+  let cur2=null;
+  if(past)for(const e of document.querySelectorAll('[data-bar]'))if(e.getBoundingClientRect().top<=60)cur2=e;
+  if(cur2!==tone||tone===null){
+    tone=cur2;const d=cur2?.dataset;
+    head.style.setProperty('--bar',d?d.bar:'transparent');head.style.setProperty('--ink',d?d.ink:'#FFF6E6');head.style.setProperty('--inv',d?d.inv:'#000');
+    const me=cur2?.id==='contact';go.classList.toggle('pill',!!cur2&&!me);go.hidden=me;
+    go.textContent=cur2?'Parler de mon site':'Prix';cur2?link():go.href='#prix';
+  }
+  if(calm)return;
+  const h=innerHeight;
+  plates.forEach(p=>{
+    const r=p.getBoundingClientRect();
+    if(r.top>h||r.bottom<0)return;
+    // avance réelle dans la page, même quand le panneau est collé en haut
+    const k=p.dataset.y?(scrollY-p.dataset.y)/h:-r.top/h;
+    p.querySelector('.ring').style.transform=`rotate(${-20+k*70}deg)`;
+    const f=p.querySelector('.phone');if(f){const q=clamp(k,-1,.25);f.style.transform=`translateY(${-q*(q<0?46:0)}%) rotate(${-4-q*16}deg)`}
+  });
+  turn.forEach(e=>{const r=e.parentNode.getBoundingClientRect();if(r.top<h&&r.bottom>0)e.style.transform=`rotate(${-r.top/h*55}deg)`});
+}
+const later=()=>{if(!hot)hot=requestAnimationFrame(under)};
+// les panneaux collent : on retient leur vraie place dans la page
+function places(){let y=$('.stack').getBoundingClientRect().top+scrollY;$$('.ex').forEach(p=>{p.dataset.y=y;y+=p.offsetHeight})}
+addEventListener('scroll',later,{passive:true});
+addEventListener('resize',()=>{places();later()});
+new ResizeObserver(()=>{places();later()}).observe(document.body);
 
-    // ─── Titre qui tombe mot par mot ───
-    function playCut() {
-      const h = $('#hero-title');
-      h.classList.remove('cut-play');
-      if (!opt().cut || reduce) return;
-      void h.offsetWidth; h.classList.add('cut-play');
-    }
-    playCut();
+const at=e=>{const r=stage.getBoundingClientRect();return Math.atan2(e.clientY-r.top-rest.y,e.clientX-rest.x)*180/Math.PI};
+let a0=0;
+stage.addEventListener('pointerdown',e=>{if(e.target.closest('a,button,input,label'))return;held=true;a0=at(e);vel=0;stage.setPointerCapture(e.pointerId);if(document.activeElement===input)input.blur()});
+stage.addEventListener('pointermove',e=>{if(!held)return;const a=at(e);let d=a-a0;if(d>180)d-=360;if(d<-180)d+=360;a0=a;ang+=d;vel=vel*.4+d*.6;wake()});
+['pointerup','pointercancel'].forEach(n=>stage.addEventListener(n,()=>{if(held){held=false;vel=clamp(vel,-12,12);wake()}}));
+tabs.forEach((b,i)=>b.addEventListener('click',()=>scrollTo({top:sec.offsetTop+span()*(i+.02*(i>0))/T,behavior:calm?'auto':'smooth'})));
 
-    // ─── Repère du parcours ───
-    const rail = $('#rail'), fill = $('#rail-fill'), here = $('#here');
-    const stations = Array.from(rail.querySelectorAll('.station'));
-    const mobile = matchMedia('(max-width: 760px)');
-    function onScroll() {
-      const r = rail.getBoundingClientRect();
-      const vh = innerHeight;
-      const p = Math.max(0, Math.min(1, (vh * 0.75 - r.top) / (r.height + vh * 0.25)));
-      const n = stations.length;
-      if (mobile.matches) { fill.style.height = `${p * 100}%`; fill.style.width = ''; }
-      else {
-        const x0 = stations[0].offsetLeft + 24, x1 = stations[n - 1].offsetLeft + 24;
-        const x = x0 + p * (x1 - x0);
-        fill.style.width = `${x}px`; fill.style.height = '';
-        here.style.left = `${x}px`; here.style.opacity = p > 0.02 ? '1' : '0';
-      }
-      stations.forEach((s, i) => s.classList.toggle('on', p >= i / (n - 1) - 0.001));
-    }
-    addEventListener('scroll', onScroll, { passive: true });
-    addEventListener('resize', onScroll);
-    onScroll();
-  </script>
+function link(){
+  const n=nom.trim(), who=n?`Bonjour Nour, mon restaurant s'appelle « ${n} ». `:'Bonjour Nour, j\'ai un restaurant. ';
+  $$('[data-wa]').forEach(e=>e.href=wa(who+'Je voudrais un site, on peut en parler ?'));
+  if(tone)go.href=wa(who+'Je voudrais un site, on peut en parler ?');
+  $$('[data-f]').forEach(e=>e.href=wa(who+`La formule ${e.dataset.f} m'intéresse.`));
+  $('[data-hes]').href=wa(who+'J\'hésite entre les formules, laquelle me suffit ?');
+  $('[data-other]').href=wa("Bonjour Nour, je n'ai pas de restaurant, mais j'ai un projet de site. ");
+}
+input.value=nom;
+input.addEventListener('input',()=>{nom=input.value;try{localStorage.setItem('nd-nom',nom)}catch{}makeRing();rings();link();ang=calm?0:-26;vel=calm?0:1.6;wake()});
+input.addEventListener('keydown',e=>{if(e.key==='Enter')input.blur()});
+let lw=0,lh=0;
+new ResizeObserver(()=>{if(stage.clientWidth!==lw||stage.clientHeight!==lh){lw=stage.clientWidth;lh=stage.clientHeight;size();paint(Math.min(3,cur));wake()}}).observe(stage);
+size();link();
+document.fonts.load('800 100px Cabinet').then(()=>{makeRing();rings();wake();places();under()});
+}
+</script>
 </Layout>

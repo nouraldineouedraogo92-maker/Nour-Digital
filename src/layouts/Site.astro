@@ -1,4 +1,6 @@
 ---
+import '../styles/site.css';
+
 interface Props {
   title?: string;
   description?: string;
@@ -7,11 +9,11 @@ interface Props {
 const SITE = 'https://nour-digital.com';
 const {
   title = "Création de Site Web pour Restaurants à Ouagadougou | Nour Digital",
-  description = "Site web et menu QR pour votre restaurant à Ouagadougou : vos clients commandent, la commande arrive toute écrite sur votre WhatsApp. Test gratuit.",
+  description = "Un site pour votre restaurant à Ouagadougou : vos plats, vos prix, et la commande qui arrive sur votre WhatsApp. Vous voyez le dessin avant de payer.",
   noindex = false,
 } = Astro.props;
 const canonical = new URL(Astro.url.pathname, SITE).href;
-const ogImage = `${SITE}/img/og-nour-digital-v2.jpg`;
+const ogImage = `${SITE}/img/og-nour-digital-v3.jpg`;
 
 /* Données structurées : l'entreprise locale, le site et les offres (mêmes prix que la page) */
 const schema = {
@@ -33,12 +35,11 @@ const schema = {
       currenciesAccepted: 'XOF',
       paymentAccepted: 'Orange Money, Moov Money, espèces',
       openingHours: 'Mo-Sa 08:00-20:00',
-      founder: { '@type': 'Person', name: 'Nour-Al-Dine OUEDRAOGO' },
+      founder: { '@type': 'Person', name: 'Nour' },
       sameAs: ['https://www.facebook.com/profile.php?id=61596502074874'],
       contactPoint: { '@type': 'ContactPoint', telephone: '+22644608789', contactType: 'customer service', availableLanguage: 'fr' },
       knowsAbout: ['site web restaurant', 'menu QR code', 'commande WhatsApp', 'référencement Google local', 'fiche Google Maps'],
       makesOffer: [
-        { '@type': 'Offer', name: 'Pack Restaurant Partenaire', price: 90000, priceCurrency: 'XOF', description: "Site de commande WhatsApp + 5 bonus, 0 F d'avance, payé à la mise en ligne." },
         { '@type': 'Offer', name: 'Page Express', price: 75000, priceCurrency: 'XOF', description: 'Une page complète avec commande WhatsApp, en ligne en 4 à 6 jours.' },
         { '@type': 'Offer', name: 'Site Starter', price: 150000, priceCurrency: 'XOF', description: 'Site de 3 à 4 pages avec panier WhatsApp, en ligne en 8 à 12 jours.' },
         { '@type': 'Offer', name: 'Site Complet Pro', price: 280000, priceCurrency: 'XOF', description: 'Site de 5 à 8 pages avec réservation, en ligne en 15 à 20 jours.' },
@@ -64,33 +65,33 @@ const schema = {
 <meta name="description" content={description}>
 <meta name="robots" content={noindex ? 'noindex, follow' : 'index, follow, max-image-preview:large'}>
 {!noindex && <link rel="canonical" href={canonical}>}
-<meta name="theme-color" content="#D3212A">
+<meta name="theme-color" content="#E2331A">
 <meta name="geo.region" content="BF-KAD">
 <meta name="geo.placename" content="Ouagadougou">
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
-<link rel="preload" href="/fonts/cabinet-900.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/cabinet-800.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/general-500.woff2" as="font" type="font/woff2" crossorigin>
 
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Nour Digital">
-<meta property="og:title" content="Nour Digital : vos clients commandent, vous servez">
-<meta property="og:description" content="Site web et menu QR pour les restaurants de Ouagadougou. La commande arrive toute écrite sur votre WhatsApp.">
+<meta property="og:title" content="Votre resto donne faim. Votre site aussi.">
+<meta property="og:description" content="Des sites pour les restos de Ouaga. Vos plats, vos prix, et la commande sur votre WhatsApp.">
 <meta property="og:locale" content="fr_FR">
 <meta property="og:url" content={canonical}>
 <meta property="og:image" content={ogImage}>
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Nour Digital : site web et menu QR avec commande WhatsApp pour les restaurants de Ouagadougou">
+<meta property="og:image:alt" content="Une assiette géante et le titre : Votre resto donne faim. Votre site aussi.">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Nour Digital : vos clients commandent, vous servez">
-<meta name="twitter:description" content="Site web et menu QR pour les restaurants de Ouagadougou, commande WhatsApp.">
+<meta name="twitter:title" content="Votre resto donne faim. Votre site aussi.">
+<meta name="twitter:description" content="Des sites pour les restos de Ouaga, avec la commande sur WhatsApp.">
 <meta name="twitter:image" content={ogImage}>
 
 {!noindex && <script type="application/ld+json" set:html={JSON.stringify(schema)} />}
-<script is:inline>document.documentElement.classList.add('js')</script>
+<slot name="head" />
 </head>
 <body>
 <slot />
